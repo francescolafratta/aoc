@@ -166,3 +166,6 @@ cython_debug/
 
 #VS Code configuration files
 .vscode/
+
+#Virtual environment folder
+.venv/
