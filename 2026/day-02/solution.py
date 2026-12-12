@@ -1,4 +1,3 @@
-import math
 from collections import Counter
 from pathlib import Path
 
@@ -12,41 +11,42 @@ aoc_utils.check_and_write(year=year, day=day)
 DAY_DIR = Path(__file__).resolve().parent
 input_path = DAY_DIR / "input.txt"
 
-
-simple = "roygbv"
-
-
-def dist(start, end):
-    x = simple.find(start)
-    y = simple.find(end)
-    if y > x:
-        return y - x
-    else:
-        return len(simple) - x + y
+COLOR_ORDER = "roygbv"
+COLOR_INDEX = {color: index for index, color in enumerate(COLOR_ORDER)}
 
 
-position = "r"
-distance = 0
-puzzle_input = input_path.read_text(encoding="utf-8").strip()
-for char in puzzle_input:
-    distance += dist(position, char)
-    position = char
-print(distance)
+def dist(start: str, end: str) -> int:
+    steps = (COLOR_INDEX[end] - COLOR_INDEX[start]) % len(COLOR_ORDER)
+    return steps or len(COLOR_ORDER)
 
-position = "r"
-distance = 0
 
-counter = Counter(puzzle_input)
+def part_one(puzzle_input: str) -> int:
+    position = "r"
+    distance = 0
+    for char in puzzle_input:
+        distance += dist(position, char)
+        position = char
+    return distance
 
-while any(count != 0 for count in counter.values()):
-    distances = {
-        key: dist(position, key) for key, count in counter.items() if count > 0
-    }
-    key, max_distance = max(
-        ((key, distance) for key, distance in distances.items()),
-        key=lambda item: item[1],
-    )
-    distance += max_distance
-    position = key
-    counter.subtract({key: 1})
-print(distance)
+
+def part_two(puzzle_input: str) -> int:
+    counter = Counter(puzzle_input)
+    position = "r"
+    distance = 0
+    while counter:
+        key, max_distance = max(
+            ((k, dist(position, k)) for k in counter),
+            key=lambda item: item[1],
+        )
+        distance += max_distance
+        position = key
+        counter[key] -= 1
+        if counter[key] == 0:
+            del counter[key]
+    return distance
+
+
+if __name__ == "__main__":
+    puzzle_input = input_path.read_text(encoding="utf-8").strip()
+    print(part_one(puzzle_input))
+    print(part_two(puzzle_input))
