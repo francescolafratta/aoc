@@ -7,75 +7,6 @@ year = 2026
 day = 5
 
 
-class CurrentValue:
-    def __init__(self, value=None):
-        self._current_value = value
-        self.visited_items = {str(value)} if value is not None else set()
-        self.button_presses = []
-
-    @property
-    def current_value(self):
-        return self._current_value
-
-    @current_value.setter
-    def current_value(self, value):
-        self._current_value = value
-
-    def get_operation_result(self, operation):
-        if not operation.startswith("[") or not operation.endswith("]"):
-            raise ValueError(f"Invalid operation: {operation}")
-
-        operation = operation[1:-1]
-        current_value = str(self.current_value)
-
-        if operation == "oct":
-            result = format(int(current_value, 10), "o")
-        elif "->" in operation:
-            old, new = operation.split("->", 1)
-            result = current_value.replace(old, new)
-        elif operation.startswith("/"):
-            divisor = int(operation[1:])
-            result = str(int(current_value) // divisor)
-        elif operation.startswith("*"):
-            multiplier = int(operation[1:])
-            result = str(int(current_value) * multiplier)
-        elif operation == "bksp":
-            if len(current_value) == 1:
-                result = "0"
-            else:
-                result = current_value[:-1]
-        elif current_value == "0":
-            result = operation
-        else:
-            result = current_value + operation
-
-        if len(result) > 4:
-            return current_value
-        return result
-
-    def apply_operation(self, operation, visited_values):
-        result = self.get_operation_result(operation)
-
-        if result in self.visited_items or result in visited_values:
-            return False
-
-        visited_values.add(result)
-        self.visited_items.add(result)
-        self.current_value = result
-        self.button_presses.append(operation)
-        return True
-
-    def is_worth_pursuing(self, operation, visited_values):
-        result = self.get_operation_result(operation)
-        return result not in self.visited_items and result not in visited_values
-
-    def copy(self):
-        copy = CurrentValue(self.current_value)
-        copy.visited_items = set(self.visited_items)
-        copy.button_presses = list(self.button_presses)
-        return copy
-
-
 aoc_utils.check_and_write(year=year, day=day)
 
 DAY_DIR = Path(__file__).resolve().parent
@@ -91,7 +22,9 @@ class CurrentValue:
     def __post_init__(self) -> None:
         self.visited_items.add(self.current_value)
 
-    def get_operation_result(self, operation: str) -> str:
+    def get_operation_result(
+        self, operation: str, max_digits: int | None = None
+    ) -> str:
         if not operation.startswith("[") or not operation.endswith("]"):
             raise ValueError(f"Invalid operation: {operation}")
 
@@ -114,10 +47,17 @@ class CurrentValue:
         else:
             result = current_value + operation
 
-        return current_value if len(result) > 4 else result
+        if max_digits is not None and len(result) > max_digits:
+            return current_value
+        return result
 
-    def apply_operation(self, operation: str, visited_values: set[str]) -> bool:
-        result = self.get_operation_result(operation)
+    def apply_operation(
+        self,
+        operation: str,
+        visited_values: set[str],
+        max_digits: int | None = None,
+    ) -> bool:
+        result = self.get_operation_result(operation, max_digits)
         if result in self.visited_items or result in visited_values:
             return False
 
@@ -128,9 +68,12 @@ class CurrentValue:
         return True
 
     def is_worth_pursuing(
-        self, operation: str, visited_values: set[str]
+        self,
+        operation: str,
+        visited_values: set[str],
+        max_digits: int | None = None,
     ) -> bool:
-        result = self.get_operation_result(operation)
+        result = self.get_operation_result(operation, max_digits)
         return result not in self.visited_items and result not in visited_values
 
     def copy(self) -> "CurrentValue":
@@ -141,7 +84,11 @@ class CurrentValue:
         )
 
 
-def search(puzzle_input: list[str], max_presses: int | None = None) -> set[str]:
+def search(
+    puzzle_input: list[str],
+    max_presses: int | None = None,
+    max_digits: int | None = None,
+) -> set[str]:
     start = CurrentValue()
     visited_values = {start.current_value}
     frontier = [start]
@@ -151,9 +98,13 @@ def search(puzzle_input: list[str], max_presses: int | None = None) -> set[str]:
         next_frontier = []
         for instance in frontier:
             for operation in puzzle_input:
-                if instance.is_worth_pursuing(operation, visited_values):
+                if instance.is_worth_pursuing(
+                    operation, visited_values, max_digits
+                ):
                     next_instance = instance.copy()
-                    if next_instance.apply_operation(operation, visited_values):
+                    if next_instance.apply_operation(
+                        operation, visited_values, max_digits
+                    ):
                         next_frontier.append(next_instance)
 
         frontier = next_frontier
@@ -167,7 +118,7 @@ def part_one(puzzle_input: list[str]) -> int:
 
 
 def part_two(puzzle_input: list[str]) -> int:
-    return sum(map(int, search(puzzle_input)))
+    return sum(map(int, search(puzzle_input, max_digits=4)))
 
 
 if __name__ == "__main__":
