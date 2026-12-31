@@ -21,29 +21,46 @@ for line in puzzle_input:
         elem, coord = line.split(" is at ")
         known_points[elem] = tuple(map(int, coord.split(",")))
 
-for line in puzzle_input:
-    if line.find(" is between ") != -1:
-        elem = line.split(" is between ")[0]
-        piece = line.split("between ")[1]
-        secondpiece = piece.split(" and ")
-        first, second = secondpiece[0], secondpiece[1]
-        if first in known_points and second in known_points:
-            a = known_points[first]
-            b = known_points[second]
-            known_points[elem] = tuple((v1 + v2) // 2 for v1, v2 in zip(a, b))
+for _ in range(len(puzzle_input)):
+    added_point = False
 
+    for line in puzzle_input:
+        if " is between " in line:
+            elem, piece = line.split(" is between ", 1)
+            first, second = piece.split(" and ", 1)
 
-for line in puzzle_input:
-    if line.find(" is +") != -1 or line.find(" is -") != -1:
-        elem = line.split(" is ")[0]
-        piece = line.split(" is ")[1]
-        second = piece.split(" from ")
+            if elem not in known_points and first in known_points and second in known_points:
+                a = known_points[first]
+                b = known_points[second]
+                known_points[elem] = tuple((v1 + v2) / 2 for v1, v2 in zip(a, b))
+                added_point = True
+            elif first not in known_points and elem in known_points and second in known_points:
+                a = known_points[elem]
+                b = known_points[second]
+                known_points[first] = tuple(2 * v1 - v2 for v1, v2 in zip(a, b))
+                added_point = True
+            elif second not in known_points and elem in known_points and first in known_points:
+                a = known_points[elem]
+                b = known_points[first]
+                known_points[second] = tuple(2 * v1 - v2 for v1, v2 in zip(a, b))
+                added_point = True
 
-        if second[1] in known_points:
-            start = known_points[second[1]]
-            a = start
-            b = tuple(map(int, second[0].split(",")))
-            known_points[elem] = tuple(v1 + v2 for v1, v2 in zip(a, b))
+        if " is +" in line or " is -" in line:
+            elem, piece = line.split(" is ", 1)
+            offset_text, source = piece.split(" from ", 1)
+            offset = tuple(map(int, offset_text.split(",")))
+
+            if elem not in known_points and source in known_points:
+                start = known_points[source]
+                known_points[elem] = tuple(v1 + v2 for v1, v2 in zip(start, offset))
+                added_point = True
+            elif source not in known_points and elem in known_points:
+                start = known_points[elem]
+                known_points[source] = tuple(v1 - v2 for v1, v2 in zip(start, offset))
+                added_point = True
+
+    if not added_point:
+        break
 
 
 import re
@@ -144,7 +161,7 @@ for i in range(0, 10):
 test = set()
 visited = dict()
 search("X")
-for i in range(0, 10000):
+for i in range(0, 50):
     for rule in test:
         capitals = re.findall(r"\b[A-Z]+\b", rule)
         for capital in capitals:
@@ -154,3 +171,19 @@ for i in range(0, 10000):
                     print(rule)
                     print(capital)
                     print(outcome)
+
+
+test = set()
+visited = dict()
+search("RWCSRS")
+for i in range(0, 50):
+    for rule in test:
+        capitals = re.findall(r"\b[A-Z]+\b", rule)
+        for capital in capitals:
+            if is_rule_solvable(rule, capital):
+                outcome = solve_rule(rule, capital)
+                if capital == "X":
+                    print(rule)
+                    print(capital)
+                    print(outcome)
+
