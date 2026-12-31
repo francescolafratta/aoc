@@ -1,62 +1,83 @@
-from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 import aoc_utils
 
 year = 2026
 day = 8
 
-
 aoc_utils.check_and_write(year=year, day=day)
 
 DAY_DIR = Path(__file__).resolve().parent
-input_path = DAY_DIR / "input.txt"
-puzzle_input = input_path.read_text(encoding="utf-8").splitlines()
-print(puzzle_input)
-seed = puzzle_input[0].split("Seed: ")[1]
-pw_start = int(puzzle_input[1].split("start: ")[1])
-pw_length = int(puzzle_input[2].split("length: ")[1])
-print(seed, pw_start, pw_length)
+INPUT_PATH = DAY_DIR / "input.txt"
 
 
-def find_length(n):
-        return len(seed) + ((n)*(n+1)) // 2
+def parse_input(lines: list[str]) -> tuple[str, int, int]:
+    seed = lines[0].removeprefix("Seed: ")
+    password_start = int(lines[1].removeprefix("Password start: "))
+    password_length = int(lines[2].removeprefix("Password length: "))
+    return seed, password_start, password_length
 
 
-def find_min_param(lo: int, hi: int, index) -> int | None:
-    """Return smallest x in [lo, hi] where ok(x) is True, or None if none exists."""
-    ans = None
-    while lo <= hi:
-        mid = lo + (hi - lo) // 2
-        if find_length(mid) > index:
-            ans = mid
-            hi = mid - 1  # try to go lower
-        else:
-            lo = mid + 1  # need a higher value
-    return ans
+CharAt = Callable[[int], str]
 
 
+def make_char_at(seed: str) -> CharAt:
+    def expansion_length(level: int) -> int:
+        return len(seed) + level * (level + 1) // 2
 
-def char_at(index):
-    if index >= 0 and index < len(seed):
+    def find_level(index: int) -> int:
+        low = 1
+        high = index
+        result = 0
+
+        while low <= high:
+            mid = low + (high - low) // 2
+            if expansion_length(mid) > index:
+                result = mid
+                high = mid - 1
+            else:
+                low = mid + 1
+
+        return result
+
+    def char_at(index: int) -> str:
+        if index < 0:
+            raise ValueError("Character index cannot be negative")
+
+        while index >= len(seed):
+            level = find_level(index)
+            new_index = expansion_length(level) - index - 1
+            index = level - 1 + new_index
+
         return seed[index]
-    else:
-        leng = find_min_param(1, 100000000, index)
-        tot_leng = find_length(leng)
-        new_index = tot_leng-index-1
-        return char_at(leng - 1 + new_index)
+
+    return char_at
 
 
-nums = list(range(pw_start-1, pw_start-1 + pw_length))
-pw = ""
-for num in nums:
-    pw += char_at(num)
+def build_password(
+    char_at: CharAt, password_start: int, password_length: int
+) -> str:
+    return "".join(
+        char_at(index)
+        for index in range(password_start - 1, password_start - 1 + password_length)
+    )
 
-print(pw)
 
-nums = list(range(pw_start-1 + 100000000000000, pw_start-1 + 100000000000000 + pw_length))
-pw = ""
-for num in nums:
-    pw += char_at(num)
+def main() -> None:
+    lines = INPUT_PATH.read_text(encoding="utf-8").splitlines()
+    seed, password_start, password_length = parse_input(lines)
+    char_at = make_char_at(seed)
 
-print(pw)
+    print(build_password(char_at, password_start, password_length))
+    print(
+        build_password(
+            char_at,
+            password_start + 100_000_000_000_000,
+            password_length,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
