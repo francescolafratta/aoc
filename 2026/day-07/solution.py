@@ -29,17 +29,29 @@ for _ in range(len(puzzle_input)):
             elem, piece = line.split(" is between ", 1)
             first, second = piece.split(" and ", 1)
 
-            if elem not in known_points and first in known_points and second in known_points:
+            if (
+                elem not in known_points
+                and first in known_points
+                and second in known_points
+            ):
                 a = known_points[first]
                 b = known_points[second]
                 known_points[elem] = tuple((v1 + v2) / 2 for v1, v2 in zip(a, b))
                 added_point = True
-            elif first not in known_points and elem in known_points and second in known_points:
+            elif (
+                first not in known_points
+                and elem in known_points
+                and second in known_points
+            ):
                 a = known_points[elem]
                 b = known_points[second]
                 known_points[first] = tuple(2 * v1 - v2 for v1, v2 in zip(a, b))
                 added_point = True
-            elif second not in known_points and elem in known_points and first in known_points:
+            elif (
+                second not in known_points
+                and elem in known_points
+                and first in known_points
+            ):
                 a = known_points[elem]
                 b = known_points[first]
                 known_points[second] = tuple(2 * v1 - v2 for v1, v2 in zip(a, b))
@@ -161,29 +173,12 @@ for i in range(0, 10):
 test = set()
 visited = dict()
 search("X")
-for i in range(0, 50):
-    for rule in test:
-        capitals = re.findall(r"\b[A-Z]+\b", rule)
-        for capital in capitals:
-            if is_rule_solvable(rule, capital):
-                outcome = solve_rule(rule, capital)
-                if capital == "X":
-                    print(rule)
-                    print(capital)
-                    print(outcome)
-
-
-test = set()
-visited = dict()
-search("RWCSRS")
-for i in range(0, 50):
-    for rule in test:
-        capitals = re.findall(r"\b[A-Z]+\b", rule)
-        for capital in capitals:
-            if is_rule_solvable(rule, capital):
-                outcome = solve_rule(rule, capital)
-                if capital == "X":
-                    print(rule)
-                    print(capital)
-                    print(outcome)
-
+for rule in test:
+    capitals = re.findall(r"\b[A-Z]+\b", rule)
+    for capital in capitals:
+        if is_rule_solvable(rule, capital):
+            outcome = solve_rule(rule, capital)
+            if capital == "X":
+                print(rule)
+                print(capital)
+                print(outcome)
