@@ -1,0 +1,97 @@
+from pathlib import Path
+
+import aoc_utils
+
+year = 2026
+day = 9
+
+aoc_utils.check_and_write(year=year, day=day)
+
+DAY_DIR = Path(__file__).resolve().parent
+input_path = DAY_DIR / "input.txt"
+
+puzzle_input = input_path.read_text(encoding="utf-8").splitlines()
+
+rows = len(puzzle_input)
+cols = len(puzzle_input[0])
+
+def up_value(row, col):
+    row -= 1
+    if row < 0 or row >= rows:
+        return None
+    else:
+        value = puzzle_input[row][col]
+        return value
+
+def down_value(row, col):
+    row += 1
+    if row < 0 or row >= rows:
+        return None
+    else:
+        value = puzzle_input[row][col]
+        return value
+
+def left_value(row, col):
+    col -= 1
+    if col < 0 or col >= cols:
+        return None
+    else:
+        value = puzzle_input[row][col]
+        return value
+
+def right_value(row, col):
+    col += 1
+    if col < 0 or col >= cols:
+        return None
+    else:
+        value = puzzle_input[row][col]
+        return value
+
+def evaluate(row, col):
+    value = puzzle_input[row][col]
+    up = up_value(row, col)
+    down = down_value(row, col)
+    left = left_value(row, col)
+    right = right_value(row, col)
+    
+    candidates = {"|", "-", "F", "7", "L", "J"}
+    if up is not None:
+        if up in {"#", "-", "L", "J"}:
+            candidates = candidates.intersection({"-", "F", "7"})
+        elif up in {"|", "7", "F"}:
+            candidates = candidates.intersection({"|", "L", "J"})
+    if down is not None:
+        if down in {"#", "-", "F", "7"}:
+            candidates = candidates.intersection({"-", "L", "J"})
+        elif down in {"|", "L", "J"}:
+            candidates = candidates.intersection({"|", "F", "7"})
+    if left is not None:
+        if left in {"#", "|", "7", "J"}:
+            candidates = candidates.intersection({"|", "F", "L"})
+        elif left in {"-", "L", "F"}:
+            candidates = candidates.intersection({"-", "7", "J"})
+    if right is not None:
+        if right in {"#", "|", "F", "L"}:
+            candidates = candidates.intersection({"|", "7", "J"})
+        elif right in {"-", "J", "7"}:
+            candidates = candidates.intersection({"-", "F", "L"})
+
+    if len(candidates) == 1:
+        return candidates.pop()
+    return "."
+
+
+
+
+while True:
+    found = False
+    for row_index, row in enumerate(puzzle_input):
+        for col_index, elem in enumerate(row):
+            if elem == ".":
+                computed_value = evaluate(row_index, col_index)
+                if computed_value != ".":
+                    puzzle_input[row_index] = puzzle_input[row_index][:col_index] + computed_value + puzzle_input[row_index][col_index + 1:]
+                    found = True
+                    print(computed_value, row_index, col_index)
+    if not found:
+        break
