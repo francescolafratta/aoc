@@ -55,26 +55,22 @@ def evaluate(row, col):
     right = right_value(row, col)
     
     candidates = {"|", "-", "F", "7", "L", "J"}
-    if up is not None:
-        if up in {"#", "-", "L", "J"}:
-            candidates = candidates.intersection({"-", "F", "7"})
-        elif up in {"|", "7", "F"}:
-            candidates = candidates.intersection({"|", "L", "J"})
-    if down is not None:
-        if down in {"#", "-", "F", "7"}:
-            candidates = candidates.intersection({"-", "L", "J"})
-        elif down in {"|", "L", "J"}:
-            candidates = candidates.intersection({"|", "F", "7"})
-    if left is not None:
-        if left in {"#", "|", "7", "J"}:
-            candidates = candidates.intersection({"|", "F", "L"})
-        elif left in {"-", "L", "F"}:
-            candidates = candidates.intersection({"-", "7", "J"})
-    if right is not None:
-        if right in {"#", "|", "F", "L"}:
-            candidates = candidates.intersection({"|", "7", "J"})
-        elif right in {"-", "J", "7"}:
-            candidates = candidates.intersection({"-", "F", "L"})
+    if up in {"#", "-", "L", "J"} or up is None:
+        candidates = candidates.intersection({"-", "F", "7"})
+    elif up in {"|", "7", "F"}:
+        candidates = candidates.intersection({"|", "L", "J"})
+    if down in {"#", "-", "F", "7"} or down is None:
+        candidates = candidates.intersection({"-", "L", "J"})
+    elif down in {"|", "L", "J"}:
+        candidates = candidates.intersection({"|", "F", "7"})
+    if left in {"#", "|", "7", "J"} or left is None:
+        candidates = candidates.intersection({"|", "F", "L"})
+    elif left in {"-", "L", "F"}:
+        candidates = candidates.intersection({"-", "7", "J"})
+    if right in {"#", "|", "F", "L"} or right is None:
+        candidates = candidates.intersection({"|", "7", "J"})
+    elif right in {"-", "J", "7"}:
+        candidates = candidates.intersection({"-", "F", "L"})
 
     if len(candidates) == 1:
         return candidates.pop()
@@ -95,3 +91,17 @@ while True:
                     print(computed_value, row_index, col_index)
     if not found:
         break
+
+
+print_times = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
+def get_print_time():
+    total_time = 0
+    for row_index, row in enumerate(puzzle_input):
+        for col_index, elem in enumerate(row):
+            if elem in print_times:
+                total_time += print_times[elem] * (1+row_index + 1000 * col_index)
+
+    return total_time
+
+print(get_print_time())
+print(puzzle_input)
